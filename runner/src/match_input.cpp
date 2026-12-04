@@ -36,10 +36,11 @@ bool integerIn(const json& v, std::int64_t min, std::int64_t max)
     if (!isInteger(v)) {
         return false;
     }
-    if (v.is_number_unsigned() && v.get<std::uint64_t>() > static_cast<std::uint64_t>(max)) {
-        return false;
+    if (v.is_number_unsigned()) {
+        const auto value = v.get<std::uint64_t>();
+        return value >= static_cast<std::uint64_t>(std::max<std::int64_t>(min, 0)) && value <= static_cast<std::uint64_t>(max);
     }
-    return v.is_number_unsigned() || (v.get<std::int64_t>() >= min && v.get<std::int64_t>() <= max);
+    return v.get<std::int64_t>() >= min && v.get<std::int64_t>() <= max;
 }
 
 struct Parser {
