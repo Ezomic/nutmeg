@@ -95,11 +95,8 @@ TEST_CASE("negative ids and shirts and attributes are rejected")
 }
 
 // Zero is built by parsing, as it arrives from Pitch: nlohmann reads a non-negative literal as
-// number_unsigned, while assigning the C++ int 0 would give number_integer and hide the bug.
-//
-// Known bug: integerIn only checks the minimum for negative numbers, so an unsigned 0 passes
-// where the schema says minimum 1.
-TEST_CASE("an id or shirt or attribute of zero is rejected", "[!shouldfail]")
+// number_unsigned, while assigning the C++ int 0 would skip the unsigned minimum check.
+TEST_CASE("an id or shirt or attribute of zero is rejected")
 {
     json doc = validMatch();
     doc["home"]["lineup"][1]["id"] = json::parse("0");
@@ -111,8 +108,7 @@ TEST_CASE("an id or shirt or attribute of zero is rejected", "[!shouldfail]")
     CHECK(rejects(doc, "/home/lineup/3/attributes/pace"));
 }
 
-// Known bug: same integerIn minimum check, so schema version 0 is played instead of refused.
-TEST_CASE("schema version 0 is not supported", "[!shouldfail]")
+TEST_CASE("schema version 0 is not supported")
 {
     json doc = validMatch();
     doc["schemaVersion"] = json::parse("0");
